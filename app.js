@@ -17,8 +17,9 @@ const hm = m => `${pad(Math.floor(m/60))}:${pad(m%60)}`;
 const clp = n => '$' + Math.round(n||0).toLocaleString('es-CL');
 const durT = m => { const h = Math.floor(m/60), r = m%60; return (h?h+' h':'') + (h&&r?' ':'') + (r?r+' min':''); };
 const DAYS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const MON = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const LENS = [['Corto','hasta el mentón'],['Medio','hasta los hombros'],['Largo','bajo los hombros'],['Extra largo','media espalda o más']];
+const LENS = [['Corto','Hasta el mentón'],['Medio','Hasta los hombros'],['Largo','Bajo los hombros'],['Extra largo','Media espalda o más']];
 const CATS = ['Cabello','Estética','Maquillaje'];
 const WCATS = ['Balayage','Mechas','Matizado','Alisado','Color','Corte','Maquillaje','Estética'];
 const ACT = ['pendiente','comprobante','confirmada'];
@@ -165,8 +166,8 @@ function renderBook(){
   } else if (B.step===3) {
     const t0 = cl().k, days = []; for (let i=0; i<=(S.A?.dias_max??30); i++) days.push(addDays(t0,i));
     const d0 = pk(days[0]); let cells = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'].map(x=>`<div class="dn">${x}</div>`).join(''), curM = d0.getMonth();
-    cells += `<div class="mo">${MON[curM]} ${d0.getFullYear()}</div>` + '<span></span>'.repeat((d0.getDay()+6)%7);
-    for (const k of days) { const d = pk(k); if (d.getMonth()!==curM) { curM = d.getMonth(); cells += `<div class="mo">${MON[curM]} ${d.getFullYear()}</div>` + '<span></span>'.repeat((d.getDay()+6)%7); } const n = slots(k,s,B.len).length; cells += `<button data-a="day" data-v="${k}" ${n?'':'disabled'} aria-pressed="${B.date===k}" aria-label="${fdate(k)}${n?'':' sin horas'}">${d.getDate()}</button>`; }
+    cells += `<div class="mo">${cap(MON[curM])} ${d0.getFullYear()}</div>` + '<span></span>'.repeat((d0.getDay()+6)%7);
+    for (const k of days) { const d = pk(k); if (d.getMonth()!==curM) { curM = d.getMonth(); cells += `<div class="mo">${cap(MON[curM])} ${d.getFullYear()}</div>` + '<span></span>'.repeat((d.getDay()+6)%7); } const n = slots(k,s,B.len).length; cells += `<button data-a="day" data-v="${k}" ${n?'':'disabled'} aria-pressed="${B.date===k}" aria-label="${fdate(k)}${n?'':' sin horas'}">${d.getDate()}</button>`; }
     const sl = B.date ? slots(B.date,s,B.len) : [];
     h = `<h3>Elige el día</h3><p class="note">Duración de tu servicio: ${durT(s.d[B.len])}.${s.first?' Este servicio se agenda solo a primera hora.':''}</p><div class="cal">${cells}</div>${B.date?`<h3 style="margin-top:28px">Horas libres el ${fdate(B.date)}</h3><div class="slots">${sl.map(t=>`<button data-a="slot" data-v="${t}" aria-pressed="${B.start===t}">${hm(t)}</button>`).join('')||'<p class="note">No quedan horas este día.</p>'}</div>`:''}`;
   } else if (B.step===4) {
@@ -232,6 +233,7 @@ function renderMine(){
   else if (st==='liberada') h = `<div class="box"><h3>Tu hora fue liberada</h3><p>No recibimos el abono dentro del plazo.</p><a class="btn" href="#reservar">Reservar de nuevo</a></div>`;
   else if (st==='atendida') h = `<div class="box"><h3>¡Gracias por venir! 💗</h3><p style="margin:0">Pronto te llegará a tu correo una encuesta cortita para saber cómo te fue.</p></div>`;
   else h = `<div class="box"><h3>Reserva ${esc((STL[st]||st).toLowerCase())}</h3><a class="btn" href="#reservar">Reservar una hora</a></div>`;
+  if (['pendiente','comprobante','confirmada'].includes(st)) h += `<p class="note" style="margin:14px 0 0">📩 Te enviamos un correo con los detalles de tu reserva. Si no lo ves en unos minutos, revisa tu carpeta de spam o promociones y márcalo como "No es spam".</p>`;
   if (ACT.includes(st)) {
     h += `<div class="box" style="margin-top:20px"><b>¿Necesitas cambiar tu hora o tienes dudas?</b><p class="note">${r.puede_cambiar?'Puedes pedir un cambio una sola vez, hasta 24 horas antes.':r.reagendada?'Ya usaste tu cambio de hora para esta reserva.':'Faltan menos de 24 horas: ya no es posible cambiar la hora.'}</p>${wa?`<a class="btn o sm" href="${esc(waLink(wa, waTxt+(r.puede_cambiar?' y necesito cambiarla.':'.')))}" target="_blank" rel="noopener">Escribir a Nicole por WhatsApp</a><p class="note" style="margin:8px 0 0">WhatsApp de Nicole: ${esc(wa)}</p>`:''}</div>`;
   }
